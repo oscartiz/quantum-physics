@@ -1,43 +1,21 @@
-# quantum-physics
+[![Quantum physics · A wave packet meets a finite barrier](cover.png)](https://oscartiz.github.io/#quantum-physics)
 
-Solving the 1D time-independent Schrödinger equation by finite differences, and animating a Gaussian wavepacket tunneling through a barrier — all in pure Rust with [`nalgebra`](https://nalgebra.org) and [`plotters`](https://plotters-rs.github.io).
+**[Watch the simulation](tunneling.gif)** · [Rust source](src/main.rs) · [Numerical method](GUIDE.md#implementation-notes) · [Full guide](GUIDE.md)
 
-## What it does
+## Follow the wave packet
 
-`src/main.rs` discretizes the Hamiltonian on a grid of N = 1000 points over a box of width L = 60 (natural units, ℏ = m = 1), then:
+The peak starts on the left. When it reaches the barrier, the probability density splits. One part moves back to the left and the other continues to the right.
 
-1. **Diagonalizes H** with `SymmetricEigen` to get energy eigenvalues and eigenstates for four canonical potentials:
-   - **Infinite square well** → cosine/sine modes, energies ∝ n².
-   - **Finite square well** (width 5, depth 15) → bound states with tails leaking past the walls.
-   - **Quantum harmonic oscillator** (k = 1) → equally spaced levels, Hermite-Gauss shapes.
-2. **Plots the first 5 eigenstates** offset vertically by their energy, overlaid on the potential.
-3. **Simulates tunneling**: expands a Gaussian wavepacket (`x₀ = -15`, `σ = 2`, `k₀ = 5`, ⟨E⟩ ≈ 12.5) in the eigenbasis of a finite barrier (width 3, height 12), evolves each mode by `exp(-iEₙt)`, and renders 150 frames of |ψ(x, t)|² into a GIF.
+The barrier is **3 units wide** and **12 units high**. The packet’s mean energy is about **12.5**, so the animation includes components above the barrier.
 
-## Output
+## Run it locally
 
-| | |
-|---|---|
-| ![Infinite square well](infinite_square_well.png) | ![Finite square well](finite_square_well.png) |
-| ![Harmonic oscillator](harmonic_oscillator.png) | ![Tunneling animation](tunneling.gif) |
+With stable Rust installed, run this in a fresh clone to regenerate the animation and the three plots.
 
-The tunneling GIF is the most interesting: the wavepacket is launched with mean energy slightly below the barrier top, partially reflects, and partially leaks through — the surviving probability density continues to the right of the barrier despite being classically forbidden.
-
-## Running
-
-```bash
+```sh
 cargo run --release
 ```
 
-Generates `infinite_square_well.png`, `finite_square_well.png`, `harmonic_oscillator.png`, and `tunneling.gif` in the working directory. The eigenvalue solve is fast; building the tunneling basis (600 eigenstates) takes a few seconds before the GIF frames start rendering.
+Open `tunneling.gif` to see all 150 frames. Compare the five lowest energy states in each potential below.
 
-## Implementation notes
-
-- The kinetic term uses the standard 3-point finite-difference stencil with `t_coeff = 1/(2·dx²)`, so the Hamiltonian is tridiagonal symmetric — `SymmetricEigen` returns the full spectrum in one shot.
-- Eigenvectors are normalized in the L² sense (`∑|ψᵢ|² dx = 1`) and phase-flipped to keep the dominant lobe positive, so successive plots are visually consistent.
-- The wavepacket evolution sums 600 modes per frame — accurate enough to resolve interference between the reflected and transmitted parts, slow enough that the full GIF takes ~10 s to render.
-
-## Stack
-
-- [`nalgebra`](https://nalgebra.org) `0.34` — dense matrix algebra + symmetric eigendecomposition
-- [`num-complex`](https://crates.io/crates/num-complex) `0.4` — complex amplitudes for time evolution
-- [`plotters`](https://plotters-rs.github.io) `0.3` — PNG + GIF rendering
+[Infinite well](infinite_square_well.png) · [Finite well](finite_square_well.png) · [Harmonic oscillator](harmonic_oscillator.png)
